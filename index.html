@@ -28,15 +28,28 @@ html,body{margin:0;height:100%;background:#0e2236;overflow:hidden;touch-action:n
 #ov input{width:100%;box-sizing:border-box;font-size:20px;padding:12px;border-radius:10px;border:2px solid #4f86b3;background:#0e2236;color:#fff;-webkit-user-select:text;user-select:text;touch-action:auto}
 #ov div{display:flex;gap:10px;margin-top:14px}
 #ov button{flex:1;font-size:18px;padding:12px;border:0;border-radius:10px;background:#2c5a85;color:#fff}
+.ver{font-size:12px;color:#8fb0cc;margin:14px 0 0;text-align:center}
 #ov button.ok{background:#ff7c1e;font-weight:700}
 </style>
 
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="load"><img src="icon-180.png" alt=""><h1>SAILING LEAGUE</h1><h2>OF SERBIA</h2><div id="bar"><div id="fill"></div></div><div id="msg">Učitavanje igre…</div></div>
-<div id="ov"><form autocomplete="off"><label for="ovi"></label><input id="ovi" autocapitalize="off" autocorrect="off" spellcheck="false"><div><button type="button" class="no">Odustani</button><button type="submit" class="ok">U redu</button></div></form></div>
-<script src="index.js"></script>
+<div id="load"><img src="icon-180.png" alt=""><h1>SAILING LEAGUE</h1><h2>OF SERBIA</h2><div id="bar"><div id="fill"></div></div><div id="msg">Učitavanje igre…</div><div class="ver">verzija 261224-1419</div></div>
+<div id="ov"><form autocomplete="off"><label for="ovi"></label><input id="ovi" autocapitalize="off" autocorrect="off" spellcheck="false"><div><button type="button" class="no">Odustani</button><button type="submit" class="ok">U redu</button></div><p class="ver">verzija 261224-1419</p></form></div>
+<script>
+// verzija stranice (upisuje je web/build.sh). Nova verzija na serveru -> stranica se sama učita ponovo, bez starog keša.
+const BUILD = '261224-1419';
+(function () {
+	const f = window.fetch.bind(window);
+	window.fetch = (u, o) => f(typeof u === 'string' && /\.(pck|wasm)$/.test(u) ? u + '?v=' + BUILD : u, o);
+	f('verzija.txt?t=' + Date.now(), { cache: 'no-store' }).then((q) => q.ok ? q.text() : '').then((t) => {
+		t = t.trim();
+		if (/^[0-9-]+$/.test(t) && t !== BUILD && !location.search.includes(t)) location.replace(location.pathname + '?v=' + t);
+	}).catch(() => {});
+})();
+</script>
+<script src="index.js?v=261224-1419"></script>
 <script>
 const CFG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4857776,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const $id = (i) => document.getElementById(i);
@@ -46,6 +59,9 @@ const msg = (t) => { $id('msg').textContent = t; };
 	const ov = $id('ov'), f = ov.querySelector('form'), inp = $id('ovi');
 	let cb = null;
 	const done = (v) => { if (!cb) return; const c = cb; cb = null; inp.blur(); ov.style.display = 'none'; window.scrollTo(0, 0); c(v !== null, v === null ? '' : v); };
+	// dok je prozorče otvoreno niko drugi (Godot) ne sme da uzme tastaturu
+	const foc = HTMLElement.prototype.focus;
+	HTMLElement.prototype.focus = function (o) { if (cb && this !== inp) return; foc.call(this, o); };
 	window.slsInput = (title, value, type, max, fn) => {
 		cb = fn; ov.querySelector('label').textContent = title || 'Unos';
 		inp.type = type; inp.value = value; if (max > 0) inp.maxLength = max; else inp.removeAttribute('maxlength');
