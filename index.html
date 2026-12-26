@@ -35,11 +35,11 @@ html,body{margin:0;height:100%;background:#0e2236;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="load"><img src="icon-180.png" alt=""><h1>SAILING LEAGUE</h1><h2>OF SERBIA</h2><div id="bar"><div id="fill"></div></div><div id="msg">Učitavanje igre…</div><div class="ver">verzija 261226-0828</div></div>
-<div id="ov"><form autocomplete="off"><label for="ovi"></label><input id="ovi" autocapitalize="off" autocorrect="off" spellcheck="false"><div><button type="button" class="no">Odustani</button><button type="submit" class="ok">U redu</button></div><p class="ver">verzija 261226-0828</p></form></div>
+<div id="load"><img src="icon-180.png" alt=""><h1>SAILING LEAGUE</h1><h2>OF SERBIA</h2><div id="bar"><div id="fill"></div></div><div id="msg">Učitavanje igre…</div><div class="ver">verzija 261226-1832</div></div>
+<div id="ov"><form autocomplete="off"><label for="ovi"></label><input id="ovi" autocapitalize="off" autocorrect="off" spellcheck="false"><div><button type="button" class="no">Odustani</button><button type="submit" class="ok">U redu</button></div><p class="ver">verzija 261226-1832</p></form></div>
 <script>
 // verzija stranice (upisuje je web/build.sh). Nova verzija na serveru -> stranica se sama učita ponovo, bez starog keša.
-const BUILD = '261226-0828';
+const BUILD = '261226-1832';
 (function () {
 	const f = window.fetch.bind(window);
 	window.fetch = (u, o) => f(typeof u === 'string' && /\.(pck|wasm)$/.test(u) ? u + '?v=' + BUILD : u, o);
@@ -49,9 +49,9 @@ const BUILD = '261226-0828';
 	}).catch(() => {});
 })();
 </script>
-<script src="index.js?v=261226-0828"></script>
+<script src="index.js?v=261226-1832"></script>
 <script>
-const CFG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4950972,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const CFG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4952156,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const $id = (i) => document.getElementById(i);
 const msg = (t) => { $id('msg').textContent = t; };
 // polje za unos: iOS otvara tastaturu samo kad čovek sam dodirne pravo HTML polje (vidi scripts/ui/web_input.gd)
@@ -62,6 +62,9 @@ const msg = (t) => { $id('msg').textContent = t; };
 	// dok je prozorče otvoreno niko drugi (Godot) ne sme da uzme tastaturu
 	const foc = HTMLElement.prototype.focus;
 	HTMLElement.prototype.focus = function (o) { if (cb && this !== inp) return; foc.call(this, o); };
+	// koliko prstiju je stvarno na ekranu (igra time čisti "zaboravljene" prste)
+	window.slsTouches = 0;
+	for (const t of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(t, (e) => { window.slsTouches = e.touches.length; }, { capture: true, passive: true });
 	window.slsInput = (title, value, type, max, fn) => {
 		cb = fn; ov.querySelector('label').textContent = title || 'Unos';
 		inp.type = type; inp.value = value; if (max > 0) inp.maxLength = max; else inp.removeAttribute('maxlength');
