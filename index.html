@@ -35,11 +35,22 @@ html,body{margin:0;height:100%;background:#0e2236;overflow:hidden;touch-action:n
 </head>
 <body>
 <canvas id="canvas" tabindex="0"></canvas>
-<div id="load"><img src="icon-180.png" alt=""><h1>SAILING LEAGUE</h1><h2>OF SERBIA</h2><div id="bar"><div id="fill"></div></div><div id="msg">Učitavanje igre…</div><div class="ver">verzija 270101-1643</div></div>
-<div id="ov"><form autocomplete="off"><label for="ovi"></label><input id="ovi" autocapitalize="off" autocorrect="off" spellcheck="false"><div><button type="button" class="no">Odustani</button><button type="submit" class="ok">U redu</button></div><p class="ver">verzija 270101-1643</p></form></div>
+<div id="load"><img src="icon-180.png" alt=""><h1>SAILING LEAGUE</h1><h2>OF SERBIA</h2><div id="bar"><div id="fill"></div></div><div id="msg">Učitavanje igre…</div><div class="ver">verzija 270102-1559</div></div>
+<div id="ov"><form autocomplete="off"><label for="ovi"></label><input id="ovi" autocapitalize="off" autocorrect="off" spellcheck="false"><div><button type="button" class="no">Odustani</button><button type="submit" class="ok">U redu</button></div><p class="ver">verzija 270102-1559</p></form></div>
 <script>
+// jezik stranice: izbor iz igre (Lang.apply), a prvi put jezik telefona. Igra ima svoj prevod (scripts/ui/lang.gd).
+const LANG = (() => { let l = null; try { l = localStorage.getItem('slsLang'); } catch (e) {} return l || (/^(sr|hr|bs|sh|me|cnr|mk|sl)/i.test(navigator.language || '') ? 'sr' : 'en'); })();
+const EN = { 'Učitavanje igre…': 'Loading game…', 'Učitavanje igre… ': 'Loading game… ', 'Pokretanje…': 'Starting…', 'Odustani': 'Cancel', 'U redu': 'OK', 'Unos': 'Input', 'Zatvori': 'Close', 'Podeli': 'Share', 'Sačuvaj sliku': 'Save picture',
+	'Ovaj pregledač ne može da pokrene igru. Ažuriraj iOS i otvori link u Safariju. (': 'This browser can\'t run the game. Update iOS and open the link in Safari. (',
+	'Igra nije mogla da se pokrene: ': 'The game could not start: ', '. Zatvori ostale kartice i osveži stranicu.': '. Close other tabs and refresh the page.',
+	'Telefon nema dovoljno memorije za igru. Zatvori ostale kartice i aplikacije, pa dodirni ekran.': 'Your phone doesn\'t have enough memory for the game. Close other tabs and apps, then tap the screen.',
+	'Telefon je prekinuo igru. Vraćam te…': 'Your phone interrupted the game. Bringing you back…' };
+const gameLang = () => { try { return localStorage.getItem('slsLang') || LANG; } catch (e) { return LANG; } };
+const T = (t) => gameLang() === 'en' ? (EN[t] || t) : t;
+document.documentElement.lang = LANG;
+if (LANG === 'en') { document.getElementById('msg').textContent = T('Učitavanje igre…'); for (const e of document.querySelectorAll('.ver')) e.textContent = e.textContent.replace('verzija', 'version'); }
 // verzija stranice (upisuje je web/build.sh). Nova verzija na serveru -> stranica se sama učita ponovo, bez starog keša.
-const BUILD = '270101-1643';
+const BUILD = '270102-1559';
 (function () {
 	const f = window.fetch.bind(window);
 	window.fetch = (u, o) => f(typeof u === 'string' && /\.(pck|wasm)$/.test(u) ? u + '?v=' + BUILD : u, o);
@@ -84,7 +95,7 @@ const BUILD = '270101-1643';
 		const n = (get('sls_lost') || []).filter((x) => Date.now() - x < 120000); n.push(Date.now()); put('sls_lost', n);
 		const o = document.createElement('div');
 		o.style.cssText = 'position:fixed;inset:0;z-index:60;background:#0e2236;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:20px;line-height:1.5';
-		o.textContent = n.length > 3 ? 'Telefon nema dovoljno memorije za igru. Zatvori ostale kartice i aplikacije, pa dodirni ekran.' : 'Telefon je prekinuo igru. Vraćam te…';
+		o.textContent = n.length > 3 ? T('Telefon nema dovoljno memorije za igru. Zatvori ostale kartice i aplikacije, pa dodirni ekran.') : T('Telefon je prekinuo igru. Vraćam te…');
 		document.body.append(o);
 		const go = () => location.reload();
 		if (n.length > 3) o.addEventListener('click', go);
@@ -93,9 +104,9 @@ const BUILD = '270101-1643';
 	});
 })();
 </script>
-<script src="index.js?v=270101-1643"></script>
+<script src="index.js?v=270102-1559"></script>
 <script>
-const CFG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":4989040,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const CFG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":5057752,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 const $id = (i) => document.getElementById(i);
 const msg = (t) => { $id('msg').textContent = t; };
 // polje za unos: iOS otvara tastaturu samo kad čovek sam dodirne pravo HTML polje (vidi scripts/ui/web_input.gd)
@@ -110,7 +121,7 @@ const msg = (t) => { $id('msg').textContent = t; };
 	window.slsTouches = 0;
 	for (const t of ['touchstart', 'touchend', 'touchcancel']) window.addEventListener(t, (e) => { window.slsTouches = e.touches.length; }, { capture: true, passive: true });
 	window.slsInput = (title, value, type, max, fn) => {
-		cb = fn; ov.querySelector('label').textContent = title || 'Unos';
+		cb = fn; ov.querySelector('label').textContent = title || T('Unos'); ov.querySelector('.no').textContent = T('Odustani'); ov.querySelector('.ok').textContent = T('U redu');
 		inp.type = type; inp.value = value; if (max > 0) inp.maxLength = max; else inp.removeAttribute('maxlength');
 		ov.style.display = 'flex'; inp.focus();
 	};
@@ -140,21 +151,21 @@ window.slsShare = (b64, text) => {
 	im.src = url; im.style.cssText = 'max-width:100%;max-height:72vh;border-radius:12px;-webkit-touch-callout:default';
 	const mk = (t, bg, fn) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = `width:min(320px,90%);padding:14px;border:0;border-radius:12px;font-size:18px;font-weight:700;color:#fff;background:${bg}`; b.addEventListener('click', fn); return b; };
 	const can = navigator.canShare && navigator.canShare({ files: [file] });
-	const go = mk(can ? 'Podeli' : 'Sačuvaj sliku', '#e8622c', () => {
+	const go = mk(can ? T('Podeli') : T('Sačuvaj sliku'), '#e8622c', () => {
 		if (can) { navigator.share({ files: [file], text }).catch(() => {}); return; }
 		const a = document.createElement('a'); a.href = url; a.download = file.name; a.click();
 	});
-	const no = mk('Zatvori', '#24506f', () => { o.remove(); URL.revokeObjectURL(url); });
+	const no = mk(T('Zatvori'), '#24506f', () => { o.remove(); URL.revokeObjectURL(url); });
 	o.append(im, go, no); document.body.append(o);
 };
 for (const t of ['gesturestart', 'dblclick', 'contextmenu']) document.addEventListener(t, (e) => e.preventDefault());
 (function () {
 	const miss = Engine.getMissingFeatures({ threads: false });
-	if (miss.length) { msg('Ovaj pregledač ne može da pokrene igru. Ažuriraj iOS i otvori link u Safariju. (' + miss.join(', ') + ')'); return; }
+	if (miss.length) { msg(T('Ovaj pregledač ne može da pokrene igru. Ažuriraj iOS i otvori link u Safariju. (') + miss.join(', ') + ')'); return; }
 	new Engine(CFG).startGame({ onProgress: (c, t) => {
-		if (t > 0) { const p = Math.min(100, Math.round(c / t * 100)); $id('fill').style.width = p + '%'; msg(p < 100 ? 'Učitavanje igre… ' + p + '%' : 'Pokretanje…'); }
-		else msg('Učitavanje igre… ' + (c / 1048576).toFixed(0) + ' MB');
-	} }).then(() => $id('load').remove(), (e) => { console.error(e); msg('Igra nije mogla da se pokrene: ' + (e && e.message || e) + '. Zatvori ostale kartice i osveži stranicu.'); });
+		if (t > 0) { const p = Math.min(100, Math.round(c / t * 100)); $id('fill').style.width = p + '%'; msg(p < 100 ? T('Učitavanje igre… ') + p + '%' : T('Pokretanje…')); }
+		else msg(T('Učitavanje igre… ') + (c / 1048576).toFixed(0) + ' MB');
+	} }).then(() => $id('load').remove(), (e) => { console.error(e); msg(T('Igra nije mogla da se pokrene: ') + (e && e.message || e) + T('. Zatvori ostale kartice i osveži stranicu.')); });
 })();
 </script>
 </body>
